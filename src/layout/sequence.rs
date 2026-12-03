@@ -248,9 +248,12 @@ pub(super) fn compute_sequence_layout(
 
     let mut extra_before = vec![0.0; graph.edges.len()];
     let frame_end_pad = base_spacing * 0.25;
+    // Reserve the frame label band above the first statement inside the frame
+    // so the label never collides with the preceding note or the first child.
+    let frame_top_inset = (theme.font_size * 1.25).max(20.0) + base_spacing * 0.4;
     for frame in &graph.sequence_frames {
         if frame.start_idx < extra_before.len() {
-            extra_before[frame.start_idx] += base_spacing;
+            extra_before[frame.start_idx] += frame_top_inset;
         }
         for section in frame.sections.iter().skip(1) {
             if section.start_idx < extra_before.len() {
@@ -314,6 +317,7 @@ pub(super) fn compute_sequence_layout(
                     position: note.position,
                     participants: note.participants.clone(),
                     index: note.index,
+                    order: note.order,
                 });
                 message_cursor += height;
             }
@@ -436,12 +440,12 @@ pub(super) fn compute_sequence_layout(
             let mut min_y = first_y;
             let mut max_y = last_y;
             for note in &sequence_notes {
-                if note.index >= frame.start_idx && note.index <= frame.end_idx {
+                if note.order > frame.start_order && note.order < frame.end_order {
                     min_y = min_y.min(note.y);
                     max_y = max_y.max(note.y + note.height);
                 }
             }
-            let top_offset = (base_spacing * 1.8).max(theme.font_size * 3.9);
+            let top_offset = frame_top_inset;
             let bottom_offset = (theme.font_size * 0.85).max(12.0);
             let frame_y = min_y - top_offset;
             let frame_height = (max_y - min_y).max(0.0) + top_offset + bottom_offset;

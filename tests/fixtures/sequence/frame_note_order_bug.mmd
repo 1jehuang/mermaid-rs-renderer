@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant A
+    participant B
+    A->>B: one
+    Note over A: before
+    loop retry
+        A->>B: two
+        Note over A: inside
+    end
+    A->>B: three
+    Note over A: after

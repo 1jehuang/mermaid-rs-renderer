@@ -5162,6 +5162,7 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
     let mut open_frames: Vec<crate::ir::SequenceFrame> = Vec::new();
     let mut frames: Vec<crate::ir::SequenceFrame> = Vec::new();
     let mut open_boxes: Vec<crate::ir::SequenceBox> = Vec::new();
+    let mut statement_order: usize = 0;
 
     for raw_line in lines {
         let line = raw_line.trim();
@@ -5243,7 +5244,10 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
                 }],
                 start_idx,
                 end_idx: start_idx,
+                start_order: statement_order,
+                end_order: usize::MAX,
             });
+            statement_order += 1;
             continue;
         }
 
@@ -5321,6 +5325,7 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
                     last.end_idx = end_idx;
                 }
                 frame.end_idx = end_idx;
+                frame.end_order = statement_order;
                 frames.push(frame);
             } else if let Some(seq_box) = open_boxes.pop() {
                 graph.sequence_boxes.push(seq_box);
@@ -5340,7 +5345,9 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
                 participants,
                 label,
                 index: graph.edges.len(),
+                order: statement_order,
             });
+            statement_order += 1;
             continue;
         }
 
@@ -5421,6 +5428,7 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
                 end_decoration: None,
                 style,
             });
+            statement_order += 1;
             if let Some(kind) = activation
                 && let Some(last) = graph.edges.len().checked_sub(1)
             {
@@ -5442,6 +5450,7 @@ fn parse_sequence_diagram(input: &str) -> Result<ParseOutput> {
             last.end_idx = end_idx;
         }
         frame.end_idx = end_idx;
+        frame.end_order = statement_order;
         frames.push(frame);
     }
     while let Some(seq_box) = open_boxes.pop() {

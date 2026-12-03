@@ -78,6 +78,7 @@ pub struct SequenceNote {
     pub participants: Vec<String>,
     pub label: String,
     pub index: usize,
+    pub order: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -307,6 +308,8 @@ pub struct SequenceFrame {
     pub sections: Vec<SequenceFrameSection>,
     pub start_idx: usize,
     pub end_idx: usize,
+    pub start_order: usize,
+    pub end_order: usize,
 }
 
 impl Direction {

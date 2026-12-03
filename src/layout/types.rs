@@ -110,6 +110,7 @@ pub struct SequenceNoteLayout {
     pub position: crate::ir::SequenceNotePosition,
     pub participants: Vec<String>,
     pub index: usize,
+    pub order: usize,
 }
 
 #[derive(Debug, Clone)]
