@@ -1640,3 +1640,75 @@ fn multiple_state_notes_on_one_side_search_outward() {
     assert!(second.x > first.x, "later right note should move outward");
     assert!(second.x + second.width <= layout.width);
 }
+
+#[test]
+fn sequence_frame_note_order_bug_fix() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/sequence/frame_note_order_bug.mmd");
+    let (layout, _svg) = render_fixture(&fixture);
+
+    let sequence = match &layout.diagram {
+        DiagramData::Sequence(sequence) => sequence,
+        _ => panic!("expected sequence layout"),
+    };
+
+    assert_eq!(sequence.frames.len(), 1, "fixture has one loop frame");
+    assert_eq!(sequence.notes.len(), 3, "fixture has three notes");
+    let frame = &sequence.frames[0];
+
+    let find_note = |text: &str| {
+        sequence
+            .notes
+            .iter()
+            .find(|note| note.label.lines.iter().any(|line| line.contains(text)))
+            .unwrap_or_else(|| panic!("missing note {text}"))
+    };
+    let before = find_note("before");
+    let inside = find_note("inside");
+    let after = find_note("after");
+
+    let frame_top = frame.y;
+    let frame_bottom = frame.y + frame.height;
+    let contained = |note: &mermaid_rs_renderer::layout::SequenceNoteLayout| {
+        note.y >= frame_top && note.y + note.height <= frame_bottom
+    };
+
+    assert!(
+        inside.y > before.y + before.height,
+        "the inside note must be laid out below the before note"
+    );
+    assert!(
+        contained(inside),
+        "note inside the loop must sit inside the frame: note y={}..{}, frame y={}..{}",
+        inside.y,
+        inside.y + inside.height,
+        frame_top,
+        frame_bottom
+    );
+    assert!(
+        !contained(before),
+        "note before the loop must not be wrapped by the frame: note y={}..{}, frame y={}..{}",
+        before.y,
+        before.y + before.height,
+        frame_top,
+        frame_bottom
+    );
+    assert!(
+        before.y + before.height <= frame_top,
+        "the before note must stay above the frame"
+    );
+    assert!(
+        !contained(after),
+        "note after the loop must not be wrapped by the frame: note y={}..{}, frame y={}..{}",
+        after.y,
+        after.y + after.height,
+        frame_top,
+        frame_bottom
+    );
+    assert!(
+        after.y >= frame_bottom,
+        "the after note must stay below the frame"
+    );
+
+    validate_layout_invariants(&layout).expect("layout invariants");
+}
