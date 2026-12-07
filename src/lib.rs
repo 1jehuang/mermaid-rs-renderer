@@ -104,6 +104,7 @@ pub mod render;
 pub mod scene;
 mod text_metrics;
 pub mod theme;
+mod timing;
 pub(crate) mod unicode_width;
 pub mod validator;
 
@@ -369,7 +370,8 @@ impl RenderDetailedResult {
 
 /// Render a Mermaid diagram to SVG with timing information.
 ///
-/// Useful for benchmarking and profiling.
+/// Useful for benchmarking and profiling. On `wasm32-unknown-unknown`, which
+/// has no clock, the timings are always zero.
 ///
 /// # Example
 ///
@@ -395,12 +397,13 @@ pub fn render_with_timing(input: &str, options: RenderOptions) -> anyhow::Result
 /// Render a Mermaid diagram to SVG with detailed timing information.
 ///
 /// Includes a stage-level timing breakdown for layout (port assignment, edge
-/// routing, label placement) to support architecture-level profiling.
+/// routing, label placement) to support architecture-level profiling. On
+/// `wasm32-unknown-unknown`, which has no clock, the timings are always zero.
 pub fn render_with_detailed_timing(
     input: &str,
     options: RenderOptions,
 ) -> anyhow::Result<RenderDetailedResult> {
-    use std::time::Instant;
+    use crate::timing::Instant;
 
     let t0 = Instant::now();
     let parsed = parse_mermaid(input)?;
