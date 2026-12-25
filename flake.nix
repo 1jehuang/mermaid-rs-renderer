@@ -27,11 +27,11 @@
           # fontconfig/freetype are listed for Linux so system fonts resolve
           # in PNG rendering environments that expect them.
           buildInputs =
-            pkgs.lib.optionals pkgs.stdenv.isLinux [
+            pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
               pkgs.fontconfig
               pkgs.freetype
             ]
-            ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+            ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
               pkgs.libiconv
             ];
           doCheck = false;
